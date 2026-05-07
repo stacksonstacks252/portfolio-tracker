@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio Command Center</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <div class="hero-top">
+          <div>
+            <p class="eyebrow">Portfolio Command Center</p>
+            <h1>Total Portfolio Value</h1>
+          </div>
+          <div class="controls">
+            <div class="segmented" aria-label="Currency">
+              <button class="segment active" data-currency="USD" type="button">USD</button>
+              <button class="segment" data-currency="TRY" type="button">TRY</button>
+            </div>
+            <label class="fx-control">
+              USD/TRY
+              <input id="fxRate" type="number" min="1" step="0.01" value="45.23" />
+            </label>
+          </div>
+        </div>
+
+        <section class="worth-card" aria-label="Portfolio worth">
+          <div class="worth-meta">
+            <strong id="totalWorth">$0.00</strong>
+            <span id="totalGainLine">$0.00 · 0.00%</span>
+            <span id="chartHoverMeta" class="chart-hover-meta"></span>
+          </div>
+          <canvas id="worthChart" height="210" aria-label="Total worth chart"></canvas>
+          <div class="range-tabs" aria-label="Chart range">
+            <button data-range="1H" type="button">1H</button>
+            <button data-range="1W" type="button">1W</button>
+            <button data-range="1M" type="button">1M</button>
+            <button data-range="YTD" type="button">YTD</button>
+            <button data-range="1Y" type="button">1Y</button>
+            <button class="active" data-range="ALL" type="button">ALL</button>
+          </div>
+        </section>
+      </header>
+
+      <nav class="tabs" aria-label="Portfolio tabs">
+        <button class="tab active" data-tab="overview" type="button">Portfolio Overview</button>
+        <button class="tab" data-tab="holdings" type="button">Holdings</button>
+        <button class="tab" data-tab="transactions" type="button">Transactions</button>
+        <button class="tab" data-tab="watchlist" type="button">Watchlist</button>
+        <button class="tab" data-tab="scenario" type="button">Scenario Analysis</button>
+      </nav>
+
+      <section class="tab-panel active" id="overview">
+        <div class="summary-grid">
+          <div class="summary-stack">
+            <article class="metric capital-metric">
+              <div>
+                <span>Invested Capital</span>
+                <strong id="investedCapital">$0.00</strong>
+              </div>
+              <div>
+                <span>Cash</span>
+                <strong id="cashTotal">$42,564.80</strong>
+              </div>
+            </article>
+            <article class="metric">
+              <span>Total P/L</span>
+              <strong id="totalProfit">$0.00</strong>
+            </article>
+          </div>
+          <article class="metric performer-metric">
+            <div class="metric-row">
+              <span>Performance Extremes</span>
+              <div class="mini-toggle" aria-label="Performer mode">
+                <button class="active" data-performer-mode="absolute" type="button">Absolute</button>
+                <button data-performer-mode="relative" type="button">Rel</button>
+              </div>
+            </div>
+            <div class="performer-split">
+              <div>
+                <span>Best Performer</span>
+                <strong id="bestPerformer">-</strong>
+              </div>
+              <div>
+                <span>Worst Performer</span>
+                <strong id="worstPerformer">-</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Allocation</p>
+              </div>
+            </div>
+            <div class="allocation-layout">
+              <canvas id="allocationChart" width="260" height="260"></canvas>
+              <div id="allocationList" class="allocation-list"></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Movers</p>
+                <h2>Largest Gainers & Losers</h2>
+              </div>
+              <div class="mini-toggle" aria-label="Movers mode">
+                <button class="active" data-movers-mode="absolute" type="button">Absolute</button>
+                <button data-movers-mode="relative" type="button">Rel</button>
+              </div>
+            </div>
+            <div id="moversList" class="movers"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="holdings">
+        <article class="panel">
+          <div class="panel-heading toolbar">
+            <div>
+              <p class="eyebrow">Holdings</p>
+              <h2>Positions</h2>
+            </div>
+            <div class="table-actions">
+              <input id="holdingSearch" type="search" placeholder="Search ticker or company" />
+              <select id="assetFilter" aria-label="Filter asset class">
+                <option value="all">All asset classes</option>
+                <option value="Stocks">Stocks</option>
+                <option value="Crypto">Crypto</option>
+                <option value="ETFs">ETFs</option>
+                <option value="Commodities">Commodities</option>
+                <option value="Cash">Cash</option>
+              </select>
+              <select id="sortMode" aria-label="Sort holdings">
+                <option value="alphabetical">Alphabetical</option>
+                <option value="highestHoldings">Highest Holdings</option>
+                <option value="lowestHoldings">Lowest Holdings</option>
+                <option value="highestPrice">Highest Price</option>
+                <option value="lowestPrice">Lowest Price</option>
+                <option value="biggestAbsoluteGainers">Biggest Absolute Gainers</option>
+                <option value="biggestAbsoluteLosers">Biggest Absolute Losers</option>
+                <option value="biggestRelativeGainers">Biggest Relative Gainers</option>
+                <option value="biggestRelativeLosers">Biggest Relative Losers</option>
+              </select>
+              <button class="primary-button" id="openHoldingDialog" type="button">Add Holding</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th class="quantity-col">Qty</th>
+                  <th>Cost</th>
+                  <th>Total Cost</th>
+                  <th>Price</th>
+                  <th>Current Value</th>
+                  <th>P/L</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="holdingsTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="transactions">
+        <article class="panel">
+          <div class="panel-heading toolbar">
+            <div>
+              <p class="eyebrow">Transactions</p>
+              <h2>Activity Log</h2>
+            </div>
+            <button class="primary-button" id="openTransactionDialog" type="button">
+              Add Transaction
+            </button>
+          </div>
+          <div id="transactionList" class="activity-list"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="watchlist">
+        <article class="panel">
+          <div class="panel-heading toolbar">
+            <div>
+              <p class="eyebrow">Watchlist</p>
+              <h2>Tracked Assets</h2>
+            </div>
+            <button class="primary-button" id="openWatchDialog" type="button">Add Watch</button>
+          </div>
+          <div id="watchList" class="watch-grid"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="scenario">
+        <article class="panel">
+          <div class="panel-heading toolbar">
+            <div>
+              <h2>Scenario Analysis</h2>
+            </div>
+            <button class="ghost-button" id="resetScenario" type="button">Reset Scenario Prices</button>
+          </div>
+          <div class="scenario-summary">
+            <div>
+              <span>Hypothetical Portfolio Value</span>
+              <strong id="scenarioValue">$0.00</strong>
+            </div>
+            <div>
+              <span>Hypothetical P/L</span>
+              <strong id="scenarioProfit">$0.00</strong>
+            </div>
+            <div>
+              <span>Difference vs Current</span>
+              <strong id="scenarioDelta">$0.00</strong>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Holding</th>
+                  <th class="quantity-col">QTY</th>
+                  <th>Unit Cost Basis</th>
+                  <th>Current Price</th>
+                  <th>Scenario %</th>
+                  <th>Scenario Price</th>
+                  <th>Hypothetical Value</th>
+                  <th>Hypothetical P/L</th>
+                </tr>
+              </thead>
+              <tbody id="scenarioTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <dialog id="holdingDialog">
+      <form class="dialog-card" id="holdingForm" method="dialog">
+        <div class="dialog-heading">
+          <h2 id="holdingDialogTitle">Add Holding</h2>
+          <button class="icon-button" data-close-dialog="holdingDialog" type="button">x</button>
+        </div>
+        <input id="holdingId" type="hidden" />
+        <div class="form-grid">
+          <label>Asset <input id="symbolInput" required placeholder="AAPL" /></label>
+          <label>Name <input id="nameInput" required placeholder="Apple Inc." /></label>
+          <label>
+            Asset class
+            <select id="classInput">
+              <option>Stocks</option>
+              <option>Crypto</option>
+              <option>ETFs</option>
+              <option>Commodities</option>
+              <option>Cash</option>
+            </select>
+          </label>
+          <label>Quantity <input id="quantityInput" min="0" step="any" type="number" required /></label>
+          <label>Cost <input id="costInput" min="0" step="any" type="number" required /></label>
+          <label>Price <input id="priceInput" min="0" step="any" type="number" required /></label>
+        </div>
+        <div class="dialog-actions">
+          <button class="ghost-button" data-close-dialog="holdingDialog" type="button">Cancel</button>
+          <button class="primary-button" value="save" type="submit">Save Holding</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="transactionDialog">
+      <form class="dialog-card" id="transactionForm" method="dialog">
+        <div class="dialog-heading">
+          <h2>Add Transaction</h2>
+          <button class="icon-button" data-close-dialog="transactionDialog" type="button">x</button>
+        </div>
+        <div class="form-grid">
+          <label>
+            Type
+            <select id="transactionTypeInput">
+              <option>Buy</option>
+              <option>Sell</option>
+              <option>Dividend</option>
+              <option>Deposit</option>
+              <option>Withdrawal</option>
+            </select>
+          </label>
+          <label>Asset <input id="transactionSymbolInput" required placeholder="AAPL" /></label>
+          <label>Date <input id="transactionDateInput" type="date" required /></label>
+          <label>Amount <input id="transactionAmountInput" step="any" type="number" required /></label>
+        </div>
+        <label class="full-label">Note <input id="transactionNoteInput" placeholder="Optional note" /></label>
+        <div class="dialog-actions">
+          <button class="ghost-button" data-close-dialog="transactionDialog" type="button">Cancel</button>
+          <button class="primary-button" value="save" type="submit">Save Transaction</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="watchDialog">
+      <form class="dialog-card" id="watchForm" method="dialog">
+        <div class="dialog-heading">
+          <h2>Add Watch Item</h2>
+          <button class="icon-button" data-close-dialog="watchDialog" type="button">x</button>
+        </div>
+        <div class="form-grid">
+          <label>Asset <input id="watchSymbolInput" required placeholder="TSLA" /></label>
+          <label>Name <input id="watchNameInput" required placeholder="Tesla" /></label>
+          <label>
+            Asset class
+            <select id="watchClassInput">
+              <option>Stocks</option>
+              <option>Crypto</option>
+              <option>ETFs</option>
+              <option>Commodities</option>
+              <option>Cash</option>
+            </select>
+          </label>
+          <label>Alert price <input id="watchAlertInput" min="0" step="any" type="number" /></label>
+        </div>
+        <div class="dialog-actions">
+          <button class="ghost-button" data-close-dialog="watchDialog" type="button">Cancel</button>
+          <button class="primary-button" value="save" type="submit">Save Watch</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
